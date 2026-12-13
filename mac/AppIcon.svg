@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="plate" gradientUnits="userSpaceOnUse" x1="140" y1="72" x2="900" y2="952">
+      <stop offset="0%" stop-color="#3E7FA8"/>
+      <stop offset="45%" stop-color="#245A80"/>
+      <stop offset="100%" stop-color="#123A57"/>
+    </linearGradient>
+    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="512" y1="72" x2="512" y2="952">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
+    </linearGradient>
+  </defs>
+  <rect x="72" y="72" width="880" height="880" rx="212" fill="url(#plate)"/>
+  <rect x="72" y="72" width="880" height="880" rx="212" fill="url(#sheen)"/>
+  <g transform="translate(74 116) scale(0.82)">
+    <g stroke="#1B4B6B" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <!-- raised wing, folded once -->
+        <polygon points="140,290 380,90 320,500" fill="#EAF4FA"/>
+        <polygon points="380,90 545,300 320,500" fill="#CFE5F1"/>
+        <!-- neck and beak -->
+        <polygon points="545,300 900,250 690,420" fill="#B5D8EA"/>
+        <!-- body -->
+        <polygon points="545,300 690,420 595,630 320,500" fill="#DCEDF6"/>
+        <!-- near wing, swept back -->
+        <polygon points="690,420 985,600 595,630" fill="#93C7E2"/>
+        <!-- tail feather -->
+        <polygon points="320,500 595,630 430,900" fill="#EAF4FA"/>
+      </g>
+  </g>
+</svg>

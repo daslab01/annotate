@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Annotate</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Vendor libraries -->
+  <script src="libs/pdf-lib.min.js"></script>
+  <script src="docx.js"></script>
+</head>
+<body class="monotone-theme">
+  <div id="app" class="app-layout">
+    
+    <!-- Top Minimalist Bar (Monotone, Small Bezels) -->
+    <header class="top-bar">
+      <div class="bar-section left">
+        <!-- File Menu Dropdown (Save, Save As, Print, Open) -->
+        <div class="dropdown-container">
+          <button id="btn-file-menu" class="btn btn-ghost file-menu-btn" title="File Menu">
+            <span>File</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="file-menu" class="dropdown-menu hidden">
+            <div id="menu-item-open" class="dropdown-item">
+              <span class="menu-label">Open PDF...</span>
+              <span class="menu-shortcut">⌘O</span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div id="menu-item-save" class="dropdown-item">
+              <span class="menu-label">Save</span>
+              <span class="menu-shortcut">⌘S</span>
+            </div>
+            <div id="menu-item-save-as" class="dropdown-item">
+              <span class="menu-label">Save As...</span>
+              <span class="menu-shortcut">⇧⌘S</span>
+            </div>
+            <div id="menu-item-export" class="dropdown-item">
+              <span class="menu-label">Export Comments for Word...</span>
+              <span class="menu-shortcut">⌘E</span>
+            </div>
+            <div id="menu-item-export-txt" class="dropdown-item">
+              <span class="menu-label">Export Comments (.txt)...</span>
+              <span class="menu-shortcut">⇧⌘E</span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div id="menu-item-print" class="dropdown-item">
+              <span class="menu-label">Print...</span>
+              <span class="menu-shortcut">⌘P</span>
+            </div>
+          </div>
+        </div>
+
+        <input type="file" id="file-input" accept="application/pdf" style="display: none;">
+        <button id="btn-toggle-recent" class="btn-icon" title="Recent documents">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <span id="doc-title" class="doc-title" title="No file loaded">Empty Document</span>
+      </div>
+
+      <div class="bar-section center">
+        <!-- Page Navigation -->
+        <div class="page-controls">
+          <button id="btn-prev-page" class="btn-icon" title="Previous Page (↑)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+          <div class="page-display">
+            <input type="text" id="page-num-input" value="1">
+            <span class="page-separator">/</span>
+            <span id="page-count">0</span>
+          </div>
+          <button id="btn-next-page" class="btn-icon" title="Next Page (↓)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+
+        <div class="divider-vertical"></div>
+
+        <!-- Zoom Controls -->
+        <div class="zoom-controls">
+          <button id="btn-zoom-out" class="btn-icon" title="Zoom Out (⌘-)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <span id="zoom-level" class="zoom-text">100%</span>
+          <button id="btn-zoom-in" class="btn-icon" title="Zoom In (⌘+)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button id="btn-fit-width" class="btn-icon" title="Fit to Width">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="bar-section right">
+        <!-- Add Comment Button (Plus Button) -->
+        <button id="btn-add-comment" class="btn btn-action" title="Comment: select text then press C, or press C and click the text">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Comment</span>
+        </button>
+
+        <!-- Read Aloud Button -->
+        <button id="btn-read" class="btn btn-ghost" title="Read Aloud (Press 'R')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+          <span>Read</span>
+        </button>
+
+        <div class="divider-vertical"></div>
+
+        <!-- Toggle Comments Sidebar -->
+        <button id="btn-toggle-sidebar" class="btn-icon active" title="Toggle Comments Gutter">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Placement Notification Banner -->
+    <div id="placement-banner" class="placement-banner hidden">
+      <div class="banner-content">
+        <span class="banner-arrow">↖</span>
+        <span><strong>Comment:</strong> click the text you want to comment on. Tip: ⌥-click does this in one step.</span>
+      </div>
+      <button id="btn-cancel-placement" class="btn btn-xs">Cancel (Esc)</button>
+    </div>
+
+    <!-- Read Aloud Control Bar -->
+    <div id="read-bar" class="read-bar hidden">
+      <div class="read-controls">
+        <button id="btn-read-play" class="btn btn-xs">Pause</button>
+        <button id="btn-read-stop" class="btn btn-xs">Stop</button>
+        <span class="read-hint">Click any word to read from there · Space pauses</span>
+        <label class="read-field">
+          <span>Voice</span>
+          <select id="read-voice"></select>
+        </label>
+        <label class="read-field">
+          <span>Speed</span>
+          <select id="read-rate">
+            <option value="0.5">0.5&times;</option>
+            <option value="0.75">0.75&times;</option>
+            <option value="1" selected>1&times;</option>
+            <option value="1.25">1.25&times;</option>
+            <option value="1.5">1.5&times;</option>
+            <option value="2">2&times;</option>
+          </select>
+        </label>
+      </div>
+      <span id="read-note" class="read-note hidden"></span>
+    </div>
+
+    <!-- Find (⌘F) -->
+    <div id="search-bar" class="search-bar hidden" role="search">
+      <input id="search-input" type="text" placeholder="Find in document" aria-label="Find in document" autocomplete="off" spellcheck="false">
+      <span id="search-count" class="search-count" aria-live="polite"></span>
+      <button id="btn-search-prev" class="btn-icon" title="Previous (⇧⌘G)" aria-label="Previous match">‹</button>
+      <button id="btn-search-next" class="btn-icon" title="Next (⌘G)" aria-label="Next match">›</button>
+      <button id="btn-search-close" class="btn-icon" title="Close (Esc)" aria-label="Close find">✕</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      
+      <!-- Recent documents: click to reopen where you left off -->
+      <aside id="recent-sidebar" class="recent-sidebar" aria-label="Recent documents">
+        <div class="recent-header">
+          <h3>Recent</h3>
+          <button id="btn-clear-recent" class="btn-text-xs" title="Clear the recent list (notes are kept)">Clear</button>
+        </div>
+        <div id="recent-list" class="recent-list"></div>
+      </aside>
+
+      <!-- Continuous Scroll PDF View Container -->
+      <div id="viewer-container" class="viewer-container">
+        
+        <!-- Welcome Screen (When no PDF is loaded) -->
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-card">
+            <svg class="welcome-logo" width="96" height="94" viewBox="115 65 895 875"
+                 role="img" aria-label="Annotate">
+              <g stroke="#2F6488" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+                  <!-- raised wing, folded once -->
+                  <polygon points="140,290 380,90 320,500" fill="#BDD8E8"/>
+                  <polygon points="380,90 545,300 320,500" fill="#9EC6DD"/>
+                  <!-- neck and beak -->
+                  <polygon points="545,300 900,250 690,420" fill="#7DB0CE"/>
+                  <!-- body -->
+                  <polygon points="545,300 690,420 595,630 320,500" fill="#AECEE2"/>
+                  <!-- near wing, swept back -->
+                  <polygon points="690,420 985,600 595,630" fill="#5B99BD"/>
+                  <!-- tail feather -->
+                  <polygon points="320,500 595,630 430,900" fill="#BDD8E8"/>
+                </g>
+            </svg>
+            <h2>Annotate</h2>
+            <p class="tagline">Read, comment, and write the report for the editor.</p>
+            <div class="welcome-actions">
+              <button id="btn-welcome-open" class="btn btn-primary btn-large">Choose PDF File</button>
+              <button id="btn-load-sample" class="btn btn-ghost btn-large">Load Sample Document</button>
+            </div>
+            <div class="welcome-features">
+              <div class="feature-item">
+                <span class="feature-dot"></span>
+                <span>Continuous vertical scroll default</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-dot"></span>
+                <span>Margin comments linked to the text by a hairline</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-dot"></span>
+                <span>Major / minor tags, exported as a Word report for the editor</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-dot"></span>
+                <span>Read aloud with local Kokoro neural voices</span>
+              </div>
+            </div>
+            <p class="drag-hint">or drag & drop a PDF or Word file anywhere</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Pages Container (Rendered by PDF.js) -->
+        <div id="pages-container" class="pages-container hidden"></div>
+
+      </div>
+
+      <!-- Right Track-Changes Comments Gutter -->
+      <aside id="comments-sidebar" class="comments-sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title-row">
+            <h3>Comments</h3>
+            <span id="comment-badge" class="comment-count-badge">0</span>
+            <span id="save-status" class="save-status" aria-live="polite"></span>
+          </div>
+          <div class="sidebar-actions">
+            <button id="btn-collapse-sidebar" class="btn-icon" title="Close Sidebar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-filter-bar">
+          <span class="gutter-help">⌥-click the text to add a note</span>
+          <span class="gutter-actions">
+            <button id="btn-add-chapter" class="btn-text-xs" title="Start a new chapter at the part of the document on screen">+ Chapter</button>
+            <button id="btn-export-comments" class="btn-text-xs" title="Export all comments as a Word document (⌘E). Plain text: ⇧⌘E">Export Word</button>
+            <button id="btn-clear-comments" class="btn-text-xs" title="Clear all comments (can be undone)">Clear</button>
+          </span>
+        </div>
+
+        <div id="comments-list" class="comments-list">
+          <div class="empty-comments-state">
+            <p>No comments yet.</p>
+            <p class="empty-sub">Press <strong>C</strong> then click the text, or ⌥-click anywhere, to add a note.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Hairlines from comment carets to their cards. Outside the scrolling
+           page area, so they stay attached while you scroll. -->
+      <svg id="connector-lines-svg" class="connector-lines-layer" aria-hidden="true"></svg>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

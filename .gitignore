@@ -1,0 +1,13 @@
+# Built app bundles
+*.app/
+
+# Speech engine: large model files and the Python virtualenv stay local
+tts/venv/
+tts/models/
+tts/*_probe.py
+tts/smoke.py
+__pycache__/
+
+# Local backups and macOS clutter
+_backup_*/
+.DS_Store
